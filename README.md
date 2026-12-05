@@ -30,8 +30,17 @@ Get a free API key at [aistudio.google.com/apikey](https://aistudio.google.com/a
 ## Run
 
 ```bash
+# Windows PowerShell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+
+# macOS / Linux
 streamlit run app.py
 ```
+
+On Windows, use the Python module command above instead of invoking `streamlit.exe`
+directly. The environment's `streamlit.exe` launcher may be unsigned and blocked by
+Windows Security; this runs Streamlit through the virtual-environment Python without
+changing security settings.
 
 ## Prompt templates
 

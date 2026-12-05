@@ -9,7 +9,7 @@ import streamlit as st
 from pdf_processor import clean_text, extract_text, split_into_chunks
 from prompts import STYLES
 from summarizer import analyze_structure, extract_quotes, get_model, summarize
-from utils import api_key_available, chunks_dataframe, stats_bytes, summary_bytes
+from utils import api_key_available, stats_bytes, stats_markdown, summary_bytes
 
 st.set_page_config(page_title="PDF AI Summarizer", page_icon="📄", layout="wide")
 
@@ -104,7 +104,7 @@ def run(uploaded, options: dict) -> None:
         "summary": summary,
         "analysis": analysis,
         "quotes": quotes,
-        "chunks": chunks_dataframe(chunks),
+        "chunks": chunks,
         "style": options["style"],
     }
 
@@ -129,7 +129,7 @@ def show(result: dict) -> None:
         st.markdown(result["quotes"])
 
     with st.expander("Chunk statistics"):
-        st.dataframe(result["chunks"])
+        st.markdown(stats_markdown(result["chunks"]))
         st.download_button(
             "Download chunk stats (.csv)",
             data=stats_bytes(result["chunks"]),

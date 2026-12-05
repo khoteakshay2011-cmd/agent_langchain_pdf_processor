@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import os
-
-import pandas as pd
 
 from pdf_processor import PdfChunk
 
@@ -14,15 +14,26 @@ def api_key_available() -> bool:
     return bool(os.getenv("GEMINI_API_KEY"))
 
 
-def chunks_dataframe(chunks: list[PdfChunk]) -> pd.DataFrame:
-    """Per-chunk statistics as a table."""
-    return pd.DataFrame(
+def chunk_stats(chunks: list[PdfChunk]) -> list[dict[str, int]]:
+    """Per-chunk statistics as rows."""
+    return [
         {
-            "chunk": [chunk.index + 1 for chunk in chunks],
-            "tokens": [chunk.tokens for chunk in chunks],
-            "characters": [len(chunk.text) for chunk in chunks],
+            "chunk": chunk.index + 1,
+            "tokens": chunk.tokens,
+            "characters": len(chunk.text),
         }
-    )
+        for chunk in chunks
+    ]
+
+
+def stats_markdown(chunks: list[PdfChunk]) -> str:
+    """Per-chunk statistics as a small markdown table."""
+    lines = ["| Chunk | Tokens | Characters |", "| --- | --- | --- |"]
+    lines += [
+        f"| {row['chunk']} | {row['tokens']} | {row['characters']} |"
+        for row in chunk_stats(chunks)
+    ]
+    return "\n".join(lines)
 
 
 def summary_bytes(summary: str) -> bytes:
@@ -30,6 +41,10 @@ def summary_bytes(summary: str) -> bytes:
     return summary.encode("utf-8")
 
 
-def stats_bytes(dataframe: pd.DataFrame) -> bytes:
+def stats_bytes(chunks: list[PdfChunk]) -> bytes:
     """Encode the chunk table as CSV for download."""
-    return dataframe.to_csv(index=False).encode("utf-8")
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=["chunk", "tokens", "characters"])
+    writer.writeheader()
+    writer.writerows(chunk_stats(chunks))
+    return buffer.getvalue().encode("utf-8")
